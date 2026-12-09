@@ -77,7 +77,11 @@ type Skill struct {
 	// open, which is the one trigger a harness does fire by itself. Empty means
 	// the description alone has to carry it.
 	Scope []string
-	Prose []byte
+	// Essentials is the skill's "Essentials" section, the few rules that
+	// matter on every edit. A renderer that writes a pointer rule puts them in
+	// it, because the pointer alone rarely gets the skill loaded (ENG-1162).
+	Essentials []byte
+	Prose      []byte
 	// Assets are the files beside the skill document, with paths relative to the
 	// skill's own directory, so they render into the same shape they were
 	// authored in.
