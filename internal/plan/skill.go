@@ -33,6 +33,7 @@ func resolveSkill(b *bundle.Bundle, id string, bodyByPath map[string][]byte) (*t
 		Title:        title,
 		Description:  desc,
 		AllowedTools: allowedTools(entry.Frontmatter),
+		Essentials:   doc.Section(body, "Essentials"),
 		Prose:        doc.Prose(body),
 		Assets:       assetsFor(b, path.Dir(entry.Path), entry.Path),
 	}

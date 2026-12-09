@@ -178,6 +178,36 @@ func Prose(src []byte) []byte {
 	return nil
 }
 
+// Section returns the body under the level-two heading with the given text, up
+// to the next heading of level one or two, trimmed of surrounding blank lines.
+// Lines inside a code fence are never headings. It returns nil when no such
+// section exists.
+func Section(src []byte, heading string) []byte {
+	lines := bytes.SplitAfter(src, []byte("\n"))
+	start, end := -1, len(src)
+	off := 0
+	inFence := false
+	for _, l := range lines {
+		t := strings.TrimRight(string(l), "\r\n")
+		if strings.HasPrefix(strings.TrimSpace(t), "```") {
+			inFence = !inFence
+		}
+		if !inFence {
+			if start < 0 && t == "## "+heading {
+				start = off + len(l)
+			} else if start >= 0 && (strings.HasPrefix(t, "# ") || strings.HasPrefix(t, "## ")) {
+				end = off
+				break
+			}
+		}
+		off += len(l)
+	}
+	if start < 0 {
+		return nil
+	}
+	return bytes.Trim(src[start:end], "\n")
+}
+
 // block returns the bytes between the opening and closing frontmatter fences.
 func block(src []byte) ([]byte, error) {
 	s := bufio.NewScanner(bytes.NewReader(src))

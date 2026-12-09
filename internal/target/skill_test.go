@@ -130,3 +130,37 @@ func TestClaudeRendersAPointerRuleForAScopedSkill(t *testing.T) {
 		t.Error("an unscoped skill got a pointer rule")
 	}
 }
+
+// A path note alone is a weak trigger: over 30 days to 2026-12-08 the go-style
+// note was seen in 21 sessions and the skill loaded in 4 (ENG-1162). A skill's
+// essentials therefore ride in the note, ahead of the pointer, so the rules
+// that matter most reach the agent whether or not it loads the skill.
+func TestClaudePointerRuleCarriesEssentials(t *testing.T) {
+	out, err := claude{}.Render(Input{Skills: []Skill{{
+		ID:          "skills.go-style",
+		Name:        "go-style",
+		Description: "Reach for this when writing Go.",
+		Scope:       []string{"**/*.go"},
+		Essentials:  []byte("- A comment says why."),
+		Prose:       []byte("# Go style\n\nLong guidance.\n"),
+		Digest:      "sha256:abc",
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var pointer string
+	for _, f := range out.Files {
+		if f.Path == ".claude/rules/qm/skills.go-style.md" {
+			pointer = string(f.Body)
+		}
+	}
+	essentials := strings.Index(pointer, "- A comment says why.")
+	invoke := strings.Index(pointer, "Invoke it with the Skill tool")
+	if essentials < 0 || invoke < 0 || essentials > invoke {
+		t.Fatalf("pointer rule does not lead with the essentials:\n%s", pointer)
+	}
+	if strings.Contains(pointer, "Long guidance") {
+		t.Errorf("pointer rule inlined the skill body:\n%s", pointer)
+	}
+}

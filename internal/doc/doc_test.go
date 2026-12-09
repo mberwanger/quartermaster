@@ -90,3 +90,20 @@ func write(t *testing.T, root, rel, body string) {
 		t.Fatal(err)
 	}
 }
+
+func TestSection(t *testing.T) {
+	src := []byte("# Title\n\nintro\n\n## Essentials\n\n- one\n- two\n\n```md\n## Not a heading\n```\n\n## Next\n\nrest\n")
+	want := "- one\n- two\n\n```md\n## Not a heading\n```"
+	if got := Section(src, "Essentials"); string(got) != want {
+		t.Fatalf("section = %q, want %q", got, want)
+	}
+
+	last := []byte("# Title\n\n## Essentials\n\n- only\n")
+	if got := Section(last, "Essentials"); string(got) != "- only" {
+		t.Fatalf("last section = %q, want %q", got, "- only")
+	}
+
+	if got := Section([]byte("# Title\n\n## Other\n\nx\n"), "Essentials"); got != nil {
+		t.Fatalf("absent section = %q, want nil", got)
+	}
+}

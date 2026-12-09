@@ -128,9 +128,9 @@ func renderClaudeAgent(a Agent) []byte {
 }
 
 // renderClaudeSkillPointer writes the path-scoped rule that stands in for a
-// skill's trigger. It carries no part of the skill's body, only the instruction
-// to load it, so the resident cost is a few lines and the text an agent reads
-// is still the one document the store holds.
+// skill's trigger. It carries the skill's essentials, when it has them, and the
+// instruction to load it, never the rest of the body. An agent often skips the
+// skill, so the essentials are what reaches every edit (ENG-1162).
 func renderClaudeSkillPointer(s Skill) []byte {
 	var b bytes.Buffer
 
@@ -148,6 +148,10 @@ func renderClaudeSkillPointer(s Skill) []byte {
 	}
 	b.WriteString("---\n\n")
 
+	if len(s.Essentials) > 0 {
+		b.Write(s.Essentials)
+		b.WriteString("\n\n")
+	}
 	fmt.Fprintf(&b, "The files this rule matches are covered by the `%s` skill. Invoke it with the Skill tool before editing them.", s.Name)
 	if s.Description != "" {
 		fmt.Fprintf(&b, " %s", s.Description)

@@ -116,7 +116,9 @@ session, `qm status` reports their total against the `budget.resident_bytes` you
 A skill is loaded only when the agent asks for it, and an agent editing a test file does
 not reliably ask for the testing skill. A skill that declares a `scope` therefore gets a
 few-line path-scoped rule beside it that names the skill when a matching file is open.
-The rule carries none of the skill's body and costs nothing against the budget.
+If the skill has a `## Essentials` section, the rule carries that section ahead of the
+pointer, so its few rules reach the agent even when the skill is never loaded. The rule
+carries nothing else from the skill's body and costs nothing against the budget.
 
 ### How an agent finds it
 

@@ -18,6 +18,7 @@ func TestSkillScopeBecomesAPointerRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	scoped := strings.Replace(string(body), "type: skill\n", "type: skill\nscope: [\"**/*.go\"]\n", 1)
+	scoped += "\n## Essentials\n\n- Review the diff, not the file.\n"
 	if err := os.WriteFile(p, []byte(scoped), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -42,6 +43,9 @@ func TestSkillScopeBecomesAPointerRule(t *testing.T) {
 	}
 	if !strings.Contains(string(pointer), "`review` skill") {
 		t.Errorf("pointer rule does not name the skill:\n%s", pointer)
+	}
+	if !strings.Contains(string(pointer), "- Review the diff, not the file.") {
+		t.Errorf("pointer rule lacks the skill's essentials:\n%s", pointer)
 	}
 	// The only resident bytes are the guide's: the pointer is path-scoped.
 	if r.ResidentBytes != len(r.Guide.Prose) {
